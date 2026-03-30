@@ -3,6 +3,8 @@ class UserSession {
   final String role; // 'patient' | 'caregiver'
   final String name;
   final String patientName;
+  final String? linkedPatientId;
+  final String? linkedCaregiverId;
   DateTime lastActiveAt;
   String lastCompletedTask;
 
@@ -11,6 +13,8 @@ class UserSession {
     required this.role,
     required this.name,
     required this.patientName,
+    this.linkedPatientId,
+    this.linkedCaregiverId,
     DateTime? lastActiveAt,
     this.lastCompletedTask = 'Nothing yet',
   }) : lastActiveAt = lastActiveAt ?? DateTime.now();
@@ -27,3 +31,4 @@ class UserSession {
     return '${diff.inDays} day(s) ago';
   }
 }
+

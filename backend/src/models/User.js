@@ -24,6 +24,10 @@ const userSchema = new mongoose.Schema({
     updatedAt: Date
   },
   
+  // Account Linking
+  linkedPatientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  linkedCaregiverId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+
   // Security & Session Fields
   tokenVersion: { type: Number, default: 0 },
   refreshToken: {

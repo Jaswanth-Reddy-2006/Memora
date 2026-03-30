@@ -23,25 +23,33 @@ class LocationService extends ChangeNotifier {
     _targetLng = lng;
     _safeRadius = radius;
 
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 10, // Update every 10 meters
-      ),
-    ).listen((Position position) {
-      double distance = Geolocator.distanceBetween(
-        _targetLat!, _targetLng!, 
-        position.latitude, position.longitude
-      );
+    try {
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 10,
+        ),
+      ).listen((Position position) {
+        double distance = Geolocator.distanceBetween(
+          _targetLat!, _targetLng!, 
+          position.latitude, position.longitude
+        );
 
-      if (distance > _safeRadius) {
-        print('🚨 GEOFENCE BREACH! Distance: $distance meters');
-        _handleGeofenceBreach(distance);
-      }
-    });
-
-    print('🟢 Location monitoring started...');
+        if (distance > _safeRadius) {
+          _handleGeofenceBreach(distance);
+        }
+      }, onError: (e) {
+        print('⚠️ GPS Hardware Unavailable: $e');
+        _isMonitoring = false;
+      });
+      print('🟢 Location monitoring (Native) started...');
+    } catch (e) {
+      print('⚠️ GPS Initialization failed: $e');
+      _isMonitoring = false;
+    }
+    notifyListeners();
   }
+
 
   Future<void> _handleGeofenceBreach(double distance) async {
     // Notify Server

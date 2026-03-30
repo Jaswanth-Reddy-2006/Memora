@@ -58,6 +58,9 @@ app.use('/api/tasks', require('./src/routes/taskRoutes'));
 app.use('/api/alerts', require('./src/routes/alertRoutes'));
 app.use('/api/activity', require('./src/routes/activityRoutes'));
 app.use('/api/sim', require('./src/routes/simRoutes'));
+app.use('/api/persons', require('./src/routes/personRoutes'));
+app.use('/api/pairing', require('./src/routes/pairingRoutes'));
+app.use('/api/profile', require('./src/routes/profileRoutes'));
 
 
 // Socket.IO Connection Logic

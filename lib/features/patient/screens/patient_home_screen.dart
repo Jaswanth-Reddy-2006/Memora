@@ -65,151 +65,191 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> with SingleTicker
       body: SafeArea(
         child: Stack(
           children: [
-            Column(
-              children: [
-                // Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                  child: Row(
-                    children: [
-                      Expanded(
-                         child: GestureDetector(
-                            onLongPress: () => _showSimMenu(context),
-                            child: Text(
-                               'Hi, ${session?.name ?? 'User'} 👋',
-                               style: GoogleFonts.poppins(
-                                  fontSize: 28, // Larger for accessibility
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
-                               ),
-                            ),
-                         ),
+            SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 120), // Height for bottom nav space
+                child: Column(
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                      child: Row(
+                        children: [
+                          Expanded(
+                             child: GestureDetector(
+                                onLongPress: () => _showSimMenu(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                       'Hi, ${session?.name ?? 'User'} 👋',
+                                       style: GoogleFonts.poppins(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textPrimary,
+                                       ),
+                                       overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                       'How are you feeling today?',
+                                       style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: AppColors.textSecondary,
+                                          fontWeight: FontWeight.w500,
+                                       ),
+                                    ),
+                                  ],
+                                ),
+                             ),
+                          ),
+                          _SmallActionBtn(
+                             icon: Icons.logout_rounded, 
+                             onTap: () {
+                                context.read<SessionProvider>().logout();
+                                Navigator.of(context).pushReplacementNamed('/role-selection');
+                             }
+                          ),
+                        ],
                       ),
-                      GestureDetector(
-                        onTap: () {
-                           context.read<SessionProvider>().logout();
-                           Navigator.of(context).pushReplacementNamed('/role-selection');
-                        },
+                    ),
+    
+                    // Safety Insight Card (NEW)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                      child: Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
+                            )
+                          ],
+                        ),
                         child: Column(
                           children: [
-                            const Icon(Icons.logout_rounded, color: AppColors.textSecondary, size: 28),
-                            const SizedBox(height: 4),
-                            Text('Logout', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary)),
+                            Row(
+                              children: [
+                                _PulsatingIndicator(color: AppColors.success),
+                                const SizedBox(width: 12),
+                                Text(
+                                  'AI SAFETY ACTIVE',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.success,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                _InsightStat(label: 'Uptime', value: 'Active Now', icon: Icons.timer_outlined),
+                                Container(width: 1, height: 30, color: Colors.grey[200]),
+                                _InsightStat(label: 'Sync', value: 'Real-time', icon: Icons.sync_rounded),
+                                Container(width: 1, height: 30, color: Colors.grey[200]),
+                                _InsightStat(label: 'Protection', value: 'Multi-layer', icon: Icons.security_rounded),
+                              ],
+                            ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-
-                
-                // Safety Status Indicator
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.success.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(25),
-                      border: Border.all(color: AppColors.success.withOpacity(0.4), width: 2),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _PulsatingIndicator(color: AppColors.success),
-                        const SizedBox(width: 12),
-                        Text(
-                          'SENSORS ACTIVE & SAFE',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.success,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
+    
+                    const SizedBox(height: 40),
+                    
+                    // Voice Output / Prompt
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        _isListening ? _text : (_text.isNotEmpty ? '"$_text"' : 'Tap to speak with me'),
+                        textAlign: TextAlign.center,
+                         style: GoogleFonts.poppins(
+                           fontSize: 26,
+                           fontWeight: FontWeight.w700,
+                           color: _isListening ? AppColors.primary : AppColors.textPrimary,
+                         ),
+                      ),
                     ),
-                  ),
+                    
+                    const SizedBox(height: 30),
+                    
+                    // Giant Voice Button
+                    GestureDetector(
+                      onTap: _listen,
+                      child: AnimatedBuilder(
+                         animation: _pulseAnim,
+                         builder: (context, child) => Transform.scale(
+                            scale: _pulseAnim.value,
+                            child: child,
+                         ),
+                         child: Container(
+                           width: 220,
+                           height: 220,
+                           decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                 colors: _isListening 
+                                   ? [AppColors.success, AppColors.successDark]
+                                   : [AppColors.primary, AppColors.primaryDark],
+                                 begin: Alignment.topLeft,
+                                 end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                 BoxShadow(
+                                    color: (_isListening ? AppColors.success : AppColors.primary).withOpacity(0.4),
+                                    blurRadius: 40,
+                                    spreadRadius: 10,
+                                    offset: const Offset(0, 10),
+                                 )
+                              ]
+                           ),
+                           child: Icon(
+                              _isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded,
+                              color: Colors.white,
+                              size: 100,
+                           ),
+                         ),
+                      ),
+                    ),
+                  ],
                 ),
-
-                const Spacer(),
-                
-                // Voice Output / Prompt
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Text(
-                    _isListening ? _text : (_text.isNotEmpty ? '"$_text"' : 'How can I help you?'),
-                    textAlign: TextAlign.center,
-                     style: GoogleFonts.poppins(
-                       fontSize: 26, // Even larger
-                       fontWeight: FontWeight.w700,
-                       color: _isListening ? AppColors.primary : AppColors.textPrimary,
-                     ),
-                  ),
-                ),
-                
-                const SizedBox(height: 40),
-                
-                // Giant Voice Button
-                GestureDetector(
-                  onTap: _listen,
-                  child: AnimatedBuilder(
-                     animation: _pulseAnim,
-                     builder: (context, child) => Transform.scale(
-                        scale: _pulseAnim.value,
-                        child: child,
-                     ),
-                     child: Container(
-                       width: 240, // Increased size
-                       height: 240,
-                       decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                             colors: _isListening 
-                               ? [AppColors.success, AppColors.successDark]
-                               : [AppColors.primary, AppColors.primaryDark],
-                             begin: Alignment.topLeft,
-                             end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                             BoxShadow(
-                                color: (_isListening ? AppColors.success : AppColors.primary).withOpacity(0.4),
-                                blurRadius: 50,
-                                spreadRadius: 15,
-                                offset: const Offset(0, 15),
-                             )
-                          ]
-                       ),
-                       child: Icon(
-                          _isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded,
-                          color: Colors.white,
-                          size: 110, // Increased size
-                       ),
-                     ),
-                  ),
-                ),
-                
-                const Spacer(),
-                
-                // Navigation Bar
-                Container(
-                   padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-                   decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(35)),
-                      boxShadow: [
-                         BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
-                            blurRadius: 25,
-                            offset: const Offset(0, -5),
-                         )
-                      ]
-                   ),
+              ),
+            ),
+    
+            // Navigation Bar (Fixed at bottom)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                 padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                 decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(35)),
+                    boxShadow: [
+                       BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 25,
+                          offset: const Offset(0, -5),
+                       )
+                    ]
+                 ),
+                 child: SafeArea(
+                   top: false,
                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                          _BottomNavBtn(icon: Icons.medication_rounded, label: 'Meds', onTap: () => Navigator.of(context).pushNamed('/reminder')),
                          _BottomNavBtn(icon: Icons.checklist_rounded, label: 'Schedule', onTap: () => Navigator.of(context).pushNamed('/task-guidance')),
+                         _BottomNavBtn(icon: Icons.face_retouching_natural_rounded, label: 'Who?', color: AppColors.info, onTap: () => Navigator.of(context).pushNamed('/scan-person')),
                          _BottomNavBtn(
                             icon: Icons.emergency_rounded, 
                             label: 'SOS', 
@@ -218,9 +258,10 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> with SingleTicker
                          ),
                       ],
                    ),
-                ),
-              ],
+                 ),
+              ),
             ),
+
 
             // FALL CONFIRMATION OVERLAY
             if (sensorService.isFallPending)
@@ -417,8 +458,74 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> with SingleTicker
   }
 }
 
+class _SmallActionBtn extends StatelessWidget {
+
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _SmallActionBtn({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
+          ],
+        ),
+        child: Icon(icon, color: AppColors.textSecondary, size: 24),
+      ),
+    );
+  }
+}
+
+class _InsightStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+
+  const _InsightStat({required this.label, required this.value, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: AppColors.primary.withOpacity(0.6), size: 20),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 
 class _SimButton extends StatelessWidget {
+
   final String title;
   final IconData icon;
   final Color color;

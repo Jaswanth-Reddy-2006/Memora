@@ -25,20 +25,27 @@ class SensorService extends ChangeNotifier {
     if (_isMonitoring) return;
     _isMonitoring = true;
 
-    _accelerometerSubscription = accelerometerEvents.listen((AccelerometerEvent event) {
-      if (_isFallPending) return; // Wait for confirmation or timeout
+    try {
+      _accelerometerSubscription = accelerometerEvents.listen((AccelerometerEvent event) {
+        if (_isFallPending) return;
 
-      double acceleration = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
-      
-      if (acceleration > _fallThreshold) {
-        print('🚨 POTENTIAL FALL DETECTED! Acceleration: $acceleration');
-        _initiateFallConfirmation(acceleration);
-      }
-    });
-
-    print('🟢 Sensor monitoring started...');
+        double acceleration = sqrt(event.y * event.y + event.y * event.y + event.z * event.z);
+        
+        if (acceleration > _fallThreshold) {
+          _initiateFallConfirmation(acceleration);
+        }
+      }, onError: (e) {
+        print('⚠️ Sensor Hardware Unavailable: $e');
+        _isMonitoring = false;
+      });
+      print('🟢 Sensor monitoring (Native) started...');
+    } catch (e) {
+      print('⚠️ Sensor Hardware initialization failed: $e');
+      _isMonitoring = false;
+    }
     notifyListeners();
   }
+
 
   void _initiateFallConfirmation(double force) {
     _isFallPending = true;

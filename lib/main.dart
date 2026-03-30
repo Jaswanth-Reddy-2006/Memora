@@ -18,6 +18,11 @@ import 'features/patient/screens/task_guidance_screen.dart';
 import 'features/patient/screens/face_recognition_screen.dart';
 import 'features/patient/screens/emergency_screen.dart';
 import 'features/caregiver/screens/caregiver_main_screen.dart';
+import 'features/caregiver/screens/people_list_screen.dart';
+import 'features/caregiver/screens/add_person_screen.dart';
+import 'features/caregiver/screens/questionnaire_screen.dart';
+import 'features/caregiver/screens/pairing_screen.dart';
+import 'features/patient/screens/scan_person_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,6 +95,14 @@ class MemoraApp extends StatelessWidget {
               );
             case '/caregiver-home':
               return _fadeRoute(const CaregiverMainScreen());
+            case '/scan-person':
+              return _slideRoute(const ScanPersonScreen());
+            case '/people-list':
+              return _slideRoute(const PeopleListScreen());
+            case '/questionnaire':
+              return _slideRoute(const QuestionnaireScreen());
+            case '/pairing':
+              return _slideRoute(const PairingScreen());
             default:
               return _fadeRoute(const SplashScreen());
           }

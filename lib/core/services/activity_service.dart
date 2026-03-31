@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 
 class ActivityService {
@@ -6,7 +6,7 @@ class ActivityService {
     try {
       await ApiClient.post('/activity/update', {'action': action});
     } catch (e) {
-      print('Activity update error: $e');
+      debugPrint('Activity update error: $e');
     }
   }
 
@@ -19,7 +19,7 @@ class ActivityService {
 
 
     } catch (e) {
-       print('Get activity error: $e');
+       debugPrint('Get activity error: $e');
     }
     return null;
   }

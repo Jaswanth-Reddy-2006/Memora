@@ -1,12 +1,21 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
-  static const String baseUrl = 'http://localhost:5000/api';
+  static final String baseUrl = kDebugMode && Platform.isAndroid 
+    ? 'http://10.0.2.2:5000/api' 
+    : 'http://127.0.0.1:5000/api';
+
+  static void init() {
+    debugPrint('🚀 [ApiClient] Initialized with Base URL: $baseUrl');
+  }
   static final Dio _dio = Dio(BaseOptions(
     baseUrl: baseUrl,
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 10),
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 15),
+    validateStatus: (status) => true, // Allow UI to handle all status codes
   ));
 
   static const _storage = FlutterSecureStorage();
@@ -26,7 +35,7 @@ class ApiClient {
           // SECURITY ALERT: Token reuse likely detected by backend
           // Force clear all session data immediately
           await _storage.deleteAll();
-          print('🚨 SECURITY ALERT: Session invalidated by backend (Possible token reuse)');
+          debugPrint('🚨 SECURITY ALERT: Session invalidated by backend (Possible token reuse)');
           return handler.next(e);
         }
 
@@ -55,7 +64,7 @@ class ApiClient {
             } catch (refreshErr) {
               // Refresh failed - possible reuse or expired. Logout.
               await _storage.deleteAll();
-              print('Refresh Error: $refreshErr. Session cleared.');
+              debugPrint('Refresh Error: $refreshErr. Session cleared.');
             }
           }
         }

@@ -10,7 +10,8 @@ const saveQuestionnaire = async (req, res) => {
 
     const { 
       patientId, dailyRoutine, medicalConditions, 
-      medicationSchedule, behaviorPatterns, importantPeople, specialNotes 
+      medicationSchedule, behaviorPatterns, importantPeople, specialNotes,
+      habits, moodTriggers, assistantStyle, dailyGoals
     } = req.body;
 
     if (!patientId) {
@@ -29,6 +30,11 @@ const saveQuestionnaire = async (req, res) => {
         behaviorPatterns: behaviorPatterns || '',
         importantPeople: importantPeople || [],
         specialNotes: specialNotes || '',
+        // Phase 5 Fields
+        habits: habits || [],
+        moodTriggers: moodTriggers || [],
+        assistantStyle: assistantStyle || 'comforting',
+        dailyGoals: dailyGoals || { steps: 0, water: 0, medsCompleted: 0, totalMeds: 0 }
       },
       { upsert: true, new: true, runValidators: true }
     );

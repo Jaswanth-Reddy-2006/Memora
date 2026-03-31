@@ -83,6 +83,10 @@ const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        linkedPatientId: user.linkedPatientId,
+        linkedCaregiverId: user.linkedCaregiverId,
+        emergencyContacts: user.emergencyContacts || [],
+        safeZone: user.safeZone || { radius: 500 },
         token,
         refreshToken
       });

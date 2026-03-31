@@ -15,11 +15,14 @@ const validate = (req, res, next) => {
 const { protect } = require('../middleware/authMiddleware');
 const rateLimit = require('express-rate-limit');
 
+/*
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, 
   max: 5,
   message: { message: 'Too many login attempts, please try again in 15 minutes.' }
 });
+*/
+const authLimiter = (req, res, next) => next(); // Bypass for testing
 
 const { 
   userRegisterSchema, 

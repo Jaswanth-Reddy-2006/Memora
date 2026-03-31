@@ -97,6 +97,14 @@ const redeemCode = async (req, res) => {
     pairing.used = true;
     await pairing.save();
 
+    // Notify caregiver via Socket.IO
+    if (req.app.get('io')) {
+      const io = req.app.get('io');
+      io.to(caregiver._id.toString()).emit('pairing_success', {
+        patient: { name: patient.name, id: patient._id }
+      });
+    }
+
     res.json({
       message: 'Successfully linked!',
       caregiver: { name: caregiver.name, id: caregiver._id },
@@ -115,7 +123,7 @@ const linkStatus = async (req, res) => {
     const linkedId = user.role === 'caregiver' ? user.linkedPatientId : user.linkedCaregiverId;
     
     if (linkedId) {
-      const linkedUser = await User.findById(linkedId).select('name role');
+      const linkedUser = await User.findById(linkedId).select('name role emergencyContacts safeZone');
       res.json({ linked: true, linkedUser });
     } else {
       res.json({ linked: false });

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/providers/session_provider.dart';
 import '../../../core/services/pairing_service.dart';
+import '../../../core/services/socket_service.dart';
 
 class PairingScreen extends StatefulWidget {
   const PairingScreen({super.key});
@@ -15,7 +16,6 @@ class PairingScreen extends StatefulWidget {
 
 class _PairingScreenState extends State<PairingScreen> {
   String? _code;
-  DateTime? _expiresAt;
   Timer? _timer;
   int _remainingSeconds = 0;
   bool _isLoading = false;
@@ -30,6 +30,19 @@ class _PairingScreenState extends State<PairingScreen> {
   void initState() {
     super.initState();
     _checkStatus();
+    _setupSocket();
+  }
+
+  void _setupSocket() {
+    SocketService().on('pairing_success', (data) {
+      if (mounted) {
+        setState(() {
+          _isLinked = true;
+          _linkedName = data['patient']?['name'];
+        });
+        context.read<SessionProvider>().refreshLinkStatus();
+      }
+    });
   }
 
   @override
@@ -59,7 +72,6 @@ class _PairingScreenState extends State<PairingScreen> {
     if (result != null && mounted) {
       setState(() {
         _code = result['code'];
-        _expiresAt = DateTime.now().add(const Duration(minutes: 10));
         _remainingSeconds = 600;
       });
       _startTimer();
@@ -73,7 +85,6 @@ class _PairingScreenState extends State<PairingScreen> {
         t.cancel();
         setState(() {
           _code = null;
-          _expiresAt = null;
         });
       } else {
         setState(() => _remainingSeconds--);
@@ -96,8 +107,10 @@ class _PairingScreenState extends State<PairingScreen> {
       setState(() {
         _statusMessage = result['message'] ?? 'Linked successfully!';
         _isLinked = true;
-        _linkedName = result['caregiver']?['name'];
+        _linkedName = result['caregiver']?['name'] ?? result['patient']?['name'];
       });
+      // Update global session state
+      context.read<SessionProvider>().refreshLinkStatus();
     } else {
       setState(() => _statusMessage = 'Invalid or expired code. Please try again.');
     }
@@ -140,15 +153,15 @@ class _PairingScreenState extends State<PairingScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.success.withOpacity(0.3), width: 2),
-        boxShadow: [BoxShadow(color: AppColors.success.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 8))],
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3), width: 2),
+        boxShadow: [BoxShadow(color: AppColors.success.withValues(alpha: 0.1), blurRadius: 20, offset: const Offset(0, 8))],
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.success.withOpacity(0.1),
+              color: AppColors.success.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.link_rounded, color: AppColors.success, size: 40),
@@ -168,7 +181,7 @@ class _PairingScreenState extends State<PairingScreen> {
   Widget _buildCaregiverView() {
     return Column(
       children: [
-        Icon(Icons.qr_code_2_rounded, size: 60, color: AppColors.primary.withOpacity(0.3)),
+        Icon(Icons.qr_code_2_rounded, size: 60, color: AppColors.primary.withValues(alpha: 0.3)),
         const SizedBox(height: 16),
         Text(
           'Generate a Pairing Code',
@@ -190,8 +203,8 @@ class _PairingScreenState extends State<PairingScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 20, offset: const Offset(0, 8))],
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 20, offset: const Offset(0, 8))],
             ),
             child: Column(
               children: [
@@ -244,7 +257,7 @@ class _PairingScreenState extends State<PairingScreen> {
   Widget _buildPatientView() {
     return Column(
       children: [
-        Icon(Icons.link_rounded, size: 60, color: AppColors.primary.withOpacity(0.3)),
+        Icon(Icons.link_rounded, size: 60, color: AppColors.primary.withValues(alpha: 0.3)),
         const SizedBox(height: 16),
         Text(
           'Enter Pairing Code',

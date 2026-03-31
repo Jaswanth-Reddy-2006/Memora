@@ -26,21 +26,21 @@ class SensorService extends ChangeNotifier {
     _isMonitoring = true;
 
     try {
-      _accelerometerSubscription = accelerometerEvents.listen((AccelerometerEvent event) {
+      _accelerometerSubscription = accelerometerEventStream().listen((AccelerometerEvent event) {
         if (_isFallPending) return;
 
-        double acceleration = sqrt(event.y * event.y + event.y * event.y + event.z * event.z);
+        double acceleration = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
         
         if (acceleration > _fallThreshold) {
           _initiateFallConfirmation(acceleration);
         }
       }, onError: (e) {
-        print('⚠️ Sensor Hardware Unavailable: $e');
+        debugPrint('⚠️ Sensor Hardware Unavailable: $e');
         _isMonitoring = false;
       });
-      print('🟢 Sensor monitoring (Native) started...');
+      debugPrint('🟢 Sensor monitoring (Native) started...');
     } catch (e) {
-      print('⚠️ Sensor Hardware initialization failed: $e');
+      debugPrint('⚠️ Sensor Hardware initialization failed: $e');
       _isMonitoring = false;
     }
     notifyListeners();
@@ -96,7 +96,7 @@ class SensorService extends ChangeNotifier {
 
   void simulateFall({double force = 30.0}) {
     if (_isFallPending) return;
-    print('🧪 Simulation: Triggering mock fall with force $force m/s²');
+    debugPrint('🧪 Simulation: Triggering mock fall with force $force m/s²');
     _initiateFallConfirmation(force);
   }
 }

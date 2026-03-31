@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import '../models/alert_model.dart';
 
@@ -12,7 +12,7 @@ class AlertService {
       }
 
     } catch (e) {
-      print('Get alerts error: $e');
+      debugPrint('Get alerts error: $e');
     }
     return [];
   }
@@ -32,7 +32,7 @@ class AlertService {
       });
       return res.statusCode == 201;
     } catch (e) {
-      print('Create alert error: $e');
+      debugPrint('Create alert error: $e');
     }
     return false;
   }
@@ -42,7 +42,7 @@ class AlertService {
       final res = await ApiClient.patch('/alerts/$id/dismiss', {});
       return res.statusCode == 200;
     } catch (e) {
-       print('Dismiss alert error: $e');
+       debugPrint('Dismiss alert error: $e');
     }
     return false;
   }

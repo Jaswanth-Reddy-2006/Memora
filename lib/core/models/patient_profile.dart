@@ -7,6 +7,13 @@ class PatientProfileModel {
   final String behaviorPatterns;
   final List<String> importantPeople;
   final String specialNotes;
+  
+  // Phase 5
+  final List<String> habits;
+  final List<String> moodTriggers;
+  final String assistantStyle;
+  final Map<String, dynamic> dailyGoals;
+
 
   PatientProfileModel({
     this.id,
@@ -17,6 +24,10 @@ class PatientProfileModel {
     this.behaviorPatterns = '',
     this.importantPeople = const [],
     this.specialNotes = '',
+    this.habits = const [],
+    this.moodTriggers = const [],
+    this.assistantStyle = 'comforting',
+    this.dailyGoals = const {'steps': 0, 'water': 0, 'medsCompleted': 0, 'totalMeds': 0},
   });
 
   factory PatientProfileModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +42,10 @@ class PatientProfileModel {
       behaviorPatterns: json['behaviorPatterns'] ?? '',
       importantPeople: List<String>.from(json['importantPeople'] ?? []),
       specialNotes: json['specialNotes'] ?? '',
+      habits: List<String>.from(json['habits'] ?? []),
+      moodTriggers: List<String>.from(json['moodTriggers'] ?? []),
+      assistantStyle: json['assistantStyle'] ?? 'comforting',
+      dailyGoals: Map<String, dynamic>.from(json['dailyGoals'] ?? {'steps': 0, 'water': 0, 'medsCompleted': 0, 'totalMeds': 0}),
     );
   }
 
@@ -42,6 +57,10 @@ class PatientProfileModel {
     'behaviorPatterns': behaviorPatterns,
     'importantPeople': importantPeople,
     'specialNotes': specialNotes,
+    'habits': habits,
+    'moodTriggers': moodTriggers,
+    'assistantStyle': assistantStyle,
+    'dailyGoals': dailyGoals,
   };
 }
 

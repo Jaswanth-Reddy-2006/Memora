@@ -39,12 +39,12 @@ class LocationService extends ChangeNotifier {
           _handleGeofenceBreach(distance);
         }
       }, onError: (e) {
-        print('⚠️ GPS Hardware Unavailable: $e');
+        debugPrint('⚠️ GPS Hardware Unavailable: $e');
         _isMonitoring = false;
       });
-      print('🟢 Location monitoring (Native) started...');
+      debugPrint('🟢 Location monitoring (Native) started...');
     } catch (e) {
-      print('⚠️ GPS Initialization failed: $e');
+      debugPrint('⚠️ GPS Initialization failed: $e');
       _isMonitoring = false;
     }
     notifyListeners();
@@ -79,10 +79,10 @@ class LocationService extends ChangeNotifier {
       lat, lng
     );
 
-    print('🧪 Simulation: Mock movement to ($lat, $lng). Distance: ${distance.toStringAsFixed(1)}m');
+    debugPrint('🧪 Simulation: Mock movement to ($lat, $lng). Distance: ${distance.toStringAsFixed(1)}m');
 
     if (distance > _safeRadius) {
-      print('🚨 GEOFENCE BREACH (Simulated)!');
+      debugPrint('🚨 GEOFENCE BREACH (Simulated)!');
       _handleGeofenceBreach(distance);
     }
     notifyListeners();

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 
 enum AlertType { missedMedicine, inactivity, emergency, general }
 enum AlertSeverity { low, medium, high }

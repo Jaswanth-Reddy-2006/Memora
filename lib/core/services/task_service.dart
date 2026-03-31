@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import '../models/task_model.dart';
 import 'activity_service.dart';
@@ -27,7 +28,7 @@ class TaskService {
         return latestTasks;
       }
     } catch (e) {
-      print('Get tasks error (Falling back to cache): $e');
+      debugPrint('Get tasks error (Falling back to cache): $e');
     }
     
     return cachedTasks;
@@ -47,7 +48,7 @@ class TaskService {
         return newTask;
       }
     } catch (e) {
-      print('Create task error: $e');
+      debugPrint('Create task error: $e');
     }
     return null;
   }
@@ -65,7 +66,7 @@ class TaskService {
         return true;
       }
     } catch (e) {
-      print('Update task error: $e');
+      debugPrint('Update task error: $e');
     }
     return false;
   }

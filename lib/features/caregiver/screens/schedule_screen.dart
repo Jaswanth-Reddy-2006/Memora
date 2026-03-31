@@ -236,7 +236,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         decoration: BoxDecoration(
                           color: selected
                               ? color
-                              : color.withOpacity(0.1),
+                              : color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(50),
                         ),
                         child: Text(
@@ -337,7 +337,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   : taskP.completedCount / taskP.totalCount,
                               minHeight: 8,
                               backgroundColor:
-                                  Colors.white.withOpacity(0.3),
+                                  Colors.white.withValues(alpha: 0.3),
                               valueColor:
                                   const AlwaysStoppedAnimation<Color>(
                                       Colors.white),
@@ -403,11 +403,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: task.isCompleted
-                                      ? AppColors.success.withOpacity(0.3)
+                                      ? AppColors.success.withValues(alpha: 0.3)
                                       : task.isMissed
                                           ? AppColors.emergency
-                                              .withOpacity(0.3)
-                                          : color.withOpacity(0.15),
+                                              .withValues(alpha: 0.3)
+                                          : color.withValues(alpha: 0.15),
                                   width: 1.5,
                                 ),
                               ),
@@ -417,7 +417,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                     width: 46,
                                     height: 46,
                                     decoration: BoxDecoration(
-                                      color: color.withOpacity(0.1),
+                                      color: color.withValues(alpha: 0.1),
                                       borderRadius:
                                           BorderRadius.circular(12),
                                     ),

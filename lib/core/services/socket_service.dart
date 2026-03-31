@@ -1,5 +1,6 @@
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:flutter/foundation.dart';
+import 'api_client.dart';
 
 class SocketService extends ChangeNotifier {
   late io.Socket socket;
@@ -12,7 +13,11 @@ class SocketService extends ChangeNotifier {
   SocketService._internal();
 
   void init(String userId) {
-    socket = io.io('http://localhost:5000', io.OptionBuilder()
+    // Socket.IO usually connects to the root, not /api
+    final String serverUrl = ApiClient.baseUrl.replaceAll('/api', '');
+    debugPrint('🔌 [SocketService] Connecting to: $serverUrl');
+
+    socket = io.io(serverUrl, io.OptionBuilder()
       .setTransports(['websocket'])
       .disableAutoConnect()
       .build());
@@ -21,14 +26,14 @@ class SocketService extends ChangeNotifier {
 
     socket.onConnect((_) {
       _isConnected = true;
-      print('Connected to socket server');
+      debugPrint('Connected to socket server');
       socket.emit('join', userId);
       notifyListeners();
     });
 
     socket.onDisconnect((_) {
       _isConnected = false;
-      print('Disconnected from socket server');
+      debugPrint('Disconnected from socket server');
       notifyListeners();
     });
   }

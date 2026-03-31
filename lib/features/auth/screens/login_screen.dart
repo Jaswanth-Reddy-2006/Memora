@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/providers/session_provider.dart';
+import '../../../core/services/api_client.dart';
 
 class LoginScreen extends StatefulWidget {
   final String role;
@@ -55,13 +57,15 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
     
     if (success && mounted) {
-      Navigator.of(context).pushReplacementNamed(
+      Navigator.of(context).pushNamedAndRemoveUntil(
         isPatient ? '/patient-home' : '/caregiver-home',
+        (route) => false,
       );
     } else if (mounted) {
+      final error = context.read<SessionProvider>().lastError ?? 'Invalid credentials or server error';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Invalid credentials!', style: GoogleFonts.poppins()),
+          content: Text(error, style: GoogleFonts.poppins()),
           backgroundColor: AppColors.emergency,
         ),
       );
@@ -93,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.07),
+                          color: Colors.black.withValues(alpha: 0.07),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -108,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: roleColor.withOpacity(0.1),
+                    color: roleColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Icon(roleIcon, color: roleColor, size: 34),
@@ -225,20 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontSize: 15, color: AppColors.textSecondary),
                           ),
                           GestureDetector(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Sign Up coming soon!',
-                                    style: GoogleFonts.poppins(fontSize: 14),
-                                  ),
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              );
-                            },
+                            onTap: () => Navigator.of(context).pushNamed('/register'),
                             child: Text(
                               'Sign Up',
                               style: GoogleFonts.poppins(
@@ -249,6 +240,35 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ),
+                      if (kDebugMode) ...[
+                        const SizedBox(height: 24),
+                        TextButton.icon(
+                          onPressed: () async {
+                            try {
+                              final res = await ApiClient.get('/health');
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Server Status: ${res.data['status']} (DB: ${res.data['database']})'),
+                                    backgroundColor: AppColors.success,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Connection Failed to ${ApiClient.baseUrl}/health: $e'),
+                                    backgroundColor: AppColors.emergency,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.lan_outlined),
+                          label: Text('Check Server Status', style: GoogleFonts.poppins(color: AppColors.textSecondary)),
+                        ),
+                      ],
                       const SizedBox(height: 32),
                     ],
                   ),

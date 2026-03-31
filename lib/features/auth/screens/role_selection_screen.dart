@@ -162,13 +162,13 @@ class _RoleCardState extends State<_RoleCard>
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: widget.iconColor.withOpacity(0.12),
+                color: widget.iconColor.withValues(alpha: 0.12),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
             ],
             border: Border.all(
-              color: widget.iconColor.withOpacity(0.15),
+              color: widget.iconColor.withValues(alpha: 0.15),
               width: 1.5,
             ),
           ),

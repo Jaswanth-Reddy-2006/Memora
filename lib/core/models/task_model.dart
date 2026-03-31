@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 
 enum TaskCategory { medicine, meal, exercise, checkup, other }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../models/person_profile.dart';
 import 'api_client.dart';
 
@@ -8,7 +9,7 @@ class PersonService {
       final list = res.data as List;
       return list.map((j) => PersonProfile.fromJson(j)).toList();
     } catch (e) {
-      print('PersonService.getPersons error: $e');
+      debugPrint('PersonService.getPersons error: $e');
       return [];
     }
   }
@@ -18,7 +19,7 @@ class PersonService {
       final res = await ApiClient.post('/persons', data);
       return PersonProfile.fromJson(res.data);
     } catch (e) {
-      print('PersonService.addPerson error: $e');
+      debugPrint('PersonService.addPerson error: $e');
       return null;
     }
   }
@@ -31,7 +32,7 @@ class PersonService {
       });
       return res.data;
     } catch (e) {
-      print('PersonService.matchFace error: $e');
+      debugPrint('PersonService.matchFace error: $e');
       return null;
     }
   }
@@ -41,8 +42,18 @@ class PersonService {
       await ApiClient.dio.delete('/persons/$personId');
       return true;
     } catch (e) {
-      print('PersonService.deletePerson error: $e');
+      debugPrint('PersonService.deletePerson error: $e');
       return false;
+    }
+  }
+
+  static Future<PersonProfile?> updatePerson(String id, Map<String, dynamic> data) async {
+    try {
+      final res = await ApiClient.patch('/persons/$id', data);
+      return PersonProfile.fromJson(res.data);
+    } catch (e) {
+      debugPrint('PersonService.updatePerson error: $e');
+      return null;
     }
   }
 }

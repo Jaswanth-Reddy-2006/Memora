@@ -87,7 +87,7 @@ class _VoiceModalContentState extends State<_VoiceModalContent>
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 30,
             offset: const Offset(0, -4),
           ),
@@ -127,7 +127,7 @@ class _VoiceModalContentState extends State<_VoiceModalContent>
                 boxShadow: [
                   BoxShadow(
                     color: (_recognized ? AppColors.success : AppColors.primary)
-                        .withOpacity(0.35),
+                        .withValues(alpha: 0.35),
                     blurRadius: 24,
                     offset: const Offset(0, 6),
                   ),

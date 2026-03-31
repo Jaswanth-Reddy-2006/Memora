@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 
 class PairingService {
@@ -6,7 +7,7 @@ class PairingService {
       final res = await ApiClient.post('/pairing/generate', {});
       return res.data;
     } catch (e) {
-      print('PairingService.generateCode error: $e');
+      debugPrint('PairingService.generateCode error: $e');
       return null;
     }
   }
@@ -16,7 +17,7 @@ class PairingService {
       final res = await ApiClient.post('/pairing/redeem', {'code': code});
       return res.data;
     } catch (e) {
-      print('PairingService.redeemCode error: $e');
+      debugPrint('PairingService.redeemCode error: $e');
       return null;
     }
   }
@@ -26,7 +27,7 @@ class PairingService {
       final res = await ApiClient.get('/pairing/status');
       return res.data;
     } catch (e) {
-      print('PairingService.getLinkStatus error: $e');
+      debugPrint('PairingService.getLinkStatus error: $e');
       return null;
     }
   }

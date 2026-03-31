@@ -13,6 +13,8 @@ const personProfileSchema = new mongoose.Schema({
   importanceLevel: { type: Number, default: 3, min: 1, max: 5 },
   lastSeen: { type: Date, default: null },
   interactionCount: { type: Number, default: 0 },
+  isWarning: { type: Boolean, default: false }, // If true, triggers a caution alert for patient
+  isVerified: { type: Boolean, default: true }, // Verified by caregiver
   patientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 }, { timestamps: true });

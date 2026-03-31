@@ -158,7 +158,7 @@ class _PersonCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: const Offset(0, 5)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 15, offset: const Offset(0, 5)),
         ],
       ),
       child: Row(
@@ -168,7 +168,7 @@ class _PersonCard extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: _relationColor.withOpacity(0.12),
+              color: _relationColor.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(_relationIcon, color: _relationColor, size: 28),
@@ -189,7 +189,7 @@ class _PersonCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: _relationColor.withOpacity(0.1),
+                        color: _relationColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(

@@ -75,7 +75,7 @@ class LocationScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 20,
                         offset: const Offset(0, 6),
                       ),
@@ -114,7 +114,7 @@ class LocationScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.12),
+                                    color: Colors.black.withValues(alpha: 0.12),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -141,9 +141,9 @@ class LocationScreen extends StatelessWidget {
                         right: 16,
                         bottom: 80,
                         child: Column(
-                          children: [
+                          children: const [
                             _MapButton(icon: Icons.add),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4),
                             _MapButton(icon: Icons.remove),
                           ],
                         ),
@@ -157,11 +157,11 @@ class LocationScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppColors.surface.withOpacity(0.95),
+                            color: AppColors.surface.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
+                                color: Colors.black.withValues(alpha: 0.08),
                                 blurRadius: 12,
                               )
                             ],
@@ -245,7 +245,7 @@ class _MapButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 6,
           )
         ],

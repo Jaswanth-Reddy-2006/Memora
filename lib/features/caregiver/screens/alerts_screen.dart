@@ -175,10 +175,10 @@ class _AlertCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _color.withOpacity(0.2), width: 1.5),
+        border: Border.all(color: _color.withValues(alpha: 0.2), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: _color.withOpacity(0.08),
+            color: _color.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -190,7 +190,7 @@ class _AlertCard extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: _color.withOpacity(0.1),
+              color: _color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(_icon, color: _color, size: 26),
@@ -216,7 +216,7 @@ class _AlertCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: _color.withOpacity(0.12),
+                        color: _color.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(50),
                       ),
                       child: Text(

@@ -67,7 +67,13 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
       if (result != null && result['matched'] == true) {
         final name = result['person']?['name'] ?? 'someone';
         final rel = result['person']?['relationship'] ?? '';
-        VoicePromptService().speak('This is $name, your $rel.');
+        final isWarning = result['person']?['isWarning'] == true;
+
+        if (isWarning) {
+          VoicePromptService().speak('Please be careful, ${session.name}. This person is not in your safe circle. I have notified your caregiver.');
+        } else {
+          VoicePromptService().speak('This is $name, your $rel. They are here to help.');
+        }
       } else {
         VoicePromptService().speak('I don\'t recognize this person. You can ask your caregiver to add them.');
       }
@@ -96,8 +102,8 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: _isScanning 
-                    ? AppColors.primary.withOpacity(0.6) 
-                    : Colors.white.withOpacity(0.1),
+                    ? AppColors.primary.withValues(alpha: 0.6) 
+                    : Colors.white.withValues(alpha: 0.1),
                   width: 2,
                 ),
               ),
@@ -150,7 +156,7 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withOpacity(0.4),
+                              color: AppColors.primary.withValues(alpha: 0.4),
                               blurRadius: 20,
                               spreadRadius: 5,
                             ),
@@ -177,16 +183,16 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.face_retouching_natural_rounded, size: 64, color: Colors.white.withOpacity(0.15)),
+        Icon(Icons.face_retouching_natural_rounded, size: 64, color: Colors.white.withValues(alpha: 0.15)),
         const SizedBox(height: 16),
         Text(
           'Point camera at a person',
-          style: GoogleFonts.poppins(fontSize: 16, color: Colors.white.withOpacity(0.4)),
+          style: GoogleFonts.poppins(fontSize: 16, color: Colors.white.withValues(alpha: 0.4)),
         ),
         const SizedBox(height: 4),
         Text(
           'Tap the button below to scan',
-          style: GoogleFonts.poppins(fontSize: 13, color: Colors.white.withOpacity(0.25)),
+          style: GoogleFonts.poppins(fontSize: 13, color: Colors.white.withValues(alpha: 0.25)),
         ),
       ],
     );
@@ -206,7 +212,7 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
                 height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary.withOpacity(0.6), width: 3),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.6), width: 3),
                 ),
                 child: const Icon(Icons.face_rounded, color: AppColors.primary, size: 60),
               ),
@@ -220,7 +226,7 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
             SizedBox(
               width: 200,
               child: LinearProgressIndicator(
-                backgroundColor: Colors.white.withOpacity(0.1),
+                backgroundColor: Colors.white.withValues(alpha: 0.1),
                 valueColor: const AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
@@ -240,7 +246,7 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
           height: 100,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: (matched ? AppColors.success : AppColors.emergency).withOpacity(0.15),
+            color: (matched ? AppColors.success : AppColors.emergency).withValues(alpha: 0.15),
             border: Border.all(
               color: matched ? AppColors.success : AppColors.emergency,
               width: 3,
@@ -278,7 +284,7 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
           color: const Color(0xFF1A1D2E),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: (matched ? AppColors.success : Colors.white).withOpacity(0.2),
+            color: (matched ? AppColors.success : Colors.white).withValues(alpha: 0.2),
           ),
         ),
         child: matched && person != null
@@ -302,7 +308,7 @@ class _ScanPersonScreenState extends State<ScanPersonScreen> with SingleTickerPr
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.2),
+                    color: AppColors.primary.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(

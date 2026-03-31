@@ -1,0 +1,12 @@
+Analyzing Memora...                                             
+
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\alerts_screen.dart:254:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\caregiver_dashboard_screen.dart:62:43 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\caregiver_dashboard_screen.dart:287:28 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\caregiver\screens\caregiver_dashboard_screen.dart:288:33 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\caregiver_dashboard_screen.dart:289:25 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\caregiver_dashboard_screen.dart:296:25 - prefer_const_constructors
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\caregiver\screens\caregiver_dashboard_screen.dart:553:40 - use_build_context_synchronously
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\location_screen.dart:140:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\caregiver\screens\location_screen.dart:143:32 - prefer_const_constructors
+

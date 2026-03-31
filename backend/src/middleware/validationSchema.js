@@ -3,7 +3,12 @@ const Joi = require('joi');
 const userRegisterSchema = Joi.object({
   name: Joi.string().min(2).max(50).required(),
   email: Joi.string().email().required(),
-  password: Joi.string().min(6).required(),
+  password: Joi.string()
+    .pattern(new RegExp('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$'))
+    .required()
+    .messages({
+      'string.pattern.base': 'Password must be 8+ characters with uppercase, lowercase, number, and special character.'
+    }),
   role: Joi.string().valid('patient', 'caregiver').required()
 });
 

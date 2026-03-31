@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/services/person_service.dart';
@@ -18,6 +21,27 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
   String _relationship = 'friend';
   int _importance = 3;
   bool _isLoading = false;
+  String? _photoBase64;
+  File? _imageFile;
+
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 75,
+    );
+
+    if (image != null) {
+      final bytes = await image.readAsBytes();
+      setState(() {
+        _imageFile = File(image.path);
+        _photoBase64 = base64Encode(bytes);
+      });
+    }
+  }
 
   static const _relationships = [
     'son', 'daughter', 'spouse', 'sibling', 'doctor', 'nurse', 'friend', 'neighbor', 'other'
@@ -34,6 +58,7 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
       'notes': _notesCtrl.text.trim(),
       'importanceLevel': _importance,
       'patientId': widget.patientId,
+      'photoData': _photoBase64,
     });
 
     setState(() => _isLoading = false);
@@ -75,24 +100,45 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Avatar placeholder
+              // Avatar / Photo Picker
               Center(
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 3),
+                child: GestureDetector(
+                  onTap: _pickImage,
+                  child: Stack(
+                    children: [
+                      Container(
+                        width: 140,
+                        height: 140,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 3),
+                          image: _imageFile != null
+                            ? DecorationImage(image: FileImage(_imageFile!), fit: BoxFit.cover)
+                            : null,
+                        ),
+                        child: _imageFile == null
+                          ? const Icon(Icons.person_add_rounded, size: 48, color: AppColors.primary)
+                          : null,
+                      ),
+                      Positioned(
+                        right: 4,
+                        bottom: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                          child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 20),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: const Icon(Icons.person_add_rounded, size: 48, color: AppColors.primary),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Center(
                 child: Text(
-                  'Photo support coming soon',
-                  style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary),
+                  _imageFile == null ? 'Tap to add photo' : 'Tap to change photo',
+                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
                 ),
               ),
               const SizedBox(height: 32),

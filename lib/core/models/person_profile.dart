@@ -9,6 +9,9 @@ class PersonProfile {
   final int interactionCount;
   final String patientId;
 
+  final bool isWarning;
+  final bool isVerified;
+
   PersonProfile({
     this.id,
     required this.name,
@@ -18,6 +21,8 @@ class PersonProfile {
     this.importanceLevel = 3,
     this.lastSeen,
     this.interactionCount = 0,
+    this.isWarning = false,
+    this.isVerified = true,
     required this.patientId,
   });
 
@@ -31,6 +36,8 @@ class PersonProfile {
       importanceLevel: json['importanceLevel'] ?? 3,
       lastSeen: json['lastSeen'] != null ? DateTime.tryParse(json['lastSeen']) : null,
       interactionCount: json['interactionCount'] ?? 0,
+      isWarning: json['isWarning'] ?? false,
+      isVerified: json['isVerified'] ?? true,
       patientId: json['patientId'] ?? '',
     );
   }
@@ -41,6 +48,8 @@ class PersonProfile {
     'notes': notes,
     'photoData': photoData,
     'importanceLevel': importanceLevel,
+    'isWarning': isWarning,
+    'isVerified': isVerified,
     'patientId': patientId,
   };
 

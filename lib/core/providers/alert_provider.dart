@@ -6,7 +6,6 @@ import '../services/socket_service.dart';
 
 class AlertProvider extends ChangeNotifier {
   List<AlertModel> _alerts = [];
-  bool _isLoading = false;
 
   AlertProvider() {
     fetchAlerts();
@@ -33,12 +32,10 @@ class AlertProvider extends ChangeNotifier {
       activeAlerts.any((a) => a.severity == AlertSeverity.high);
 
   Future<void> fetchAlerts() async {
-    _isLoading = true;
     notifyListeners();
 
     _alerts = await AlertService.getAlerts();
 
-    _isLoading = false;
     notifyListeners();
   }
 

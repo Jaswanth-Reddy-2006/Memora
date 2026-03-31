@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:camera/camera.dart';
-import 'package:google_ml_kit/google_ml_kit.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:google_mlkit_commons/google_mlkit_commons.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/services/ml_service.dart';
 
@@ -18,6 +20,7 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen> {
   List<Face> _faces = [];
   bool _identified = false;
   String _personName = "Unknown";
+  DateTime? _lastRun;
 
   @override
   void initState() {
@@ -47,7 +50,15 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen> {
 
   void _processCameraImage(CameraImage image) async {
     if (_isBusy) return;
+    
+    // Throttle to 2 frames per second for performance
+    final now = DateTime.now();
+    if (_lastRun != null && now.difference(_lastRun!).inMilliseconds < 500) {
+      return;
+    }
+    
     _isBusy = true;
+    _lastRun = now;
 
     final inputImage = _inputImageFromCameraImage(image);
     if (inputImage == null) {
@@ -72,9 +83,35 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen> {
   }
 
   InputImage? _inputImageFromCameraImage(CameraImage image) {
-    // Helper to convert camera image to ML Kit InputImage
-    // Simplified for MVP example
-    return null; // In real implementation, use image rotation and format utils
+    if (_controller == null) return null;
+
+    final sensorOrientation = _controller!.description.sensorOrientation;
+    InputImageRotation? rotation;
+    if (sensorOrientation == 90) {
+      rotation = InputImageRotation.rotation90deg;
+    } else if (sensorOrientation == 180) {
+      rotation = InputImageRotation.rotation180deg;
+    } else if (sensorOrientation == 270) {
+      rotation = InputImageRotation.rotation270deg;
+    } else {
+      rotation = InputImageRotation.rotation0deg;
+    }
+
+    final format = InputImageFormatValue.fromRawValue(image.format.raw);
+    if (format == null || rotation == null) return null;
+
+    // Use the first plane only for simplicity in this MVP
+    final plane = image.planes.first;
+
+    return InputImage.fromBytes(
+      bytes: plane.bytes,
+      metadata: InputImageMetadata(
+        size: Size(image.width.toDouble(), image.height.toDouble()),
+        rotation: rotation, 
+        format: format,
+        bytesPerRow: plane.bytesPerRow,
+      ),
+    );
   }
 
   @override
@@ -156,9 +193,9 @@ class _ResultCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1D2E).withOpacity(0.9),
+        color: const Color(0xFF1A1D2E).withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.success.withOpacity(0.5)),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [

@@ -5,34 +5,44 @@ const mongoose = require('mongoose');
  * If local connection fails, it provides specific troubleshooting steps.
  */
 const connectDB = async () => {
-  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/memora_dev';
+  let mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/memora_dev';
+
+  // Fallback to Memory Server if specified or if Atlas fails
+  const useMemoryServer = process.env.NODE_ENV === 'development' && (mongoUri === 'memory' || process.env.USE_MEMORY_DB === 'true');
+
+  if (useMemoryServer) {
+    try {
+      const { MongoMemoryServer } = require('mongodb-memory-server');
+      const mongod = await MongoMemoryServer.create();
+      mongoUri = mongod.getUri();
+      console.log('🧠 Using In-Memory MongoDB for development');
+    } catch (err) {
+      console.error('❌ Failed to start MongoDB Memory Server:', err.message);
+    }
+  }
 
   try {
     console.log(`📡 Connecting to MongoDB... [URI: ${mongoUri}]`);
     
     await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 5000, // Wait only 5 seconds before failing
+      serverSelectionTimeoutMS: 5000,
     });
     
     console.log(`✅ MongoDB Connected: ${mongoose.connection.host}`);
+
+    // Auto-seed in development for "Zero Issue" setup
+    const autoSeed = require('../utils/autoSeed');
+    await autoSeed();
   } catch (err) {
     console.error(`❌ DATABASE CONNECTION FAILED: ${err.message}`);
     
-    if (mongoUri.includes('127.0.0.1') || mongoUri.includes('localhost')) {
-      console.log('\n---------------------------------------------------------');
-      console.log(' 👉 TROUBLESHOOTING LOCAL MONGODB ERROR');
-      console.log(' 1. Ensure MongoDB is installed on your machine.');
-      console.log(' 2. Check if the "MongoDB" service is currently RUNNING.');
-      console.log('    - Windows: Run "services.msc" and start "MongoDB Server".');
-      console.log('    - Or run: "net start MongoDB" in an Admin terminal.');
-      console.log('---------------------------------------------------------');
-      console.log(' 💡 TIP: You can also use a free MongoDB Atlas cloud URI.');
-      console.log('    Update the MONGO_URI in your .env file to use Atlas.');
-      console.log('---------------------------------------------------------\n');
+    if (process.env.NODE_ENV === 'development' && !useMemoryServer) {
+      console.log('💡 TIP: You can use "MONGO_URI=memory" in your .env to use an in-memory database.');
     }
     
     process.exit(1);
   }
+
 };
 
 module.exports = connectDB;

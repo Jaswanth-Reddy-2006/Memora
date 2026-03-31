@@ -12,6 +12,7 @@ import 'features/auth/screens/splash_screen.dart';
 
 import 'features/auth/screens/role_selection_screen.dart';
 import 'features/auth/screens/login_screen.dart';
+import 'features/auth/screens/register_screen.dart';
 import 'features/patient/screens/patient_home_screen.dart';
 import 'features/patient/screens/reminder_screen.dart';
 import 'features/patient/screens/task_guidance_screen.dart';
@@ -19,13 +20,14 @@ import 'features/patient/screens/face_recognition_screen.dart';
 import 'features/patient/screens/emergency_screen.dart';
 import 'features/caregiver/screens/caregiver_main_screen.dart';
 import 'features/caregiver/screens/people_list_screen.dart';
-import 'features/caregiver/screens/add_person_screen.dart';
 import 'features/caregiver/screens/questionnaire_screen.dart';
 import 'features/caregiver/screens/pairing_screen.dart';
 import 'features/patient/screens/scan_person_screen.dart';
+import 'core/services/api_client.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  ApiClient.init();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -49,13 +51,12 @@ class MemoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => LocationService()),
         Provider(create: (_) => MLService()),
 
-        ChangeNotifierProxyProvider2<AlertProvider, SessionProvider, TaskProvider>(
+        ChangeNotifierProxyProvider<SessionProvider, TaskProvider>(
           create: (ctx) => TaskProvider(
-            ctx.read<AlertProvider>(),
             ctx.read<SessionProvider>(),
           ),
-          update: (_, alertP, sessionP, prev) =>
-              prev ?? TaskProvider(alertP, sessionP),
+          update: (_, sessionP, prev) =>
+              prev ?? TaskProvider(sessionP),
         ),
       ],
 
@@ -73,6 +74,8 @@ class MemoraApp extends StatelessWidget {
             case '/login':
               final role = settings.arguments as String? ?? 'patient';
               return _slideRoute(LoginScreen(role: role));
+            case '/register':
+              return _slideRoute(const RegisterScreen());
             case '/patient-home':
               return _fadeRoute(const PatientHomeScreen());
             case '/reminder':

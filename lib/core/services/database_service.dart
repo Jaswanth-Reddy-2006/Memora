@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -15,7 +16,7 @@ class DatabaseService {
       _db = await _initDB();
       return _db;
     } catch (e) {
-      print('Database init error: $e');
+      debugPrint('Database init error: $e');
       return null;
     }
   }

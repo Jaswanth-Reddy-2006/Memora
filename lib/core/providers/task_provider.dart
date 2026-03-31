@@ -2,19 +2,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../services/task_service.dart';
-import 'alert_provider.dart';
 import 'session_provider.dart';
 import '../services/socket_service.dart';
 
 
 class TaskProvider extends ChangeNotifier {
-  final AlertProvider _alertProvider;
   final SessionProvider _sessionProvider;
 
   List<TaskModel> _tasks = [];
   bool _isLoading = false;
 
-  TaskProvider(this._alertProvider, this._sessionProvider) {
+  TaskProvider(this._sessionProvider) {
     if (_sessionProvider.isLoggedIn) {
       fetchTasks();
       _setupSocketListener();

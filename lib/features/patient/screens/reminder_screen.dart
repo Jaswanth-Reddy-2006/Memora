@@ -32,7 +32,7 @@ class ReminderScreen extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.emergency.withOpacity(0.1),
+                color: AppColors.emergency.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(50),
               ),
               child: Text(
@@ -148,7 +148,7 @@ class _MedicineCard extends StatelessWidget {
             ? []
             : [
                 BoxShadow(
-                  color: color.withOpacity(0.12),
+                  color: color.withValues(alpha: 0.12),
                   blurRadius: 20,
                   offset: const Offset(0, 6),
                 ),
@@ -156,8 +156,8 @@ class _MedicineCard extends StatelessWidget {
         border: isDone
             ? Border.all(color: AppColors.success, width: 2)
             : isMissed
-                ? Border.all(color: AppColors.emergency.withOpacity(0.4), width: 1.5)
-                : Border.all(color: color.withOpacity(0.15), width: 1.5),
+                ? Border.all(color: AppColors.emergency.withValues(alpha: 0.4), width: 1.5)
+                : Border.all(color: color.withValues(alpha: 0.15), width: 1.5),
       ),
       child: Row(
         children: [
@@ -165,7 +165,7 @@ class _MedicineCard extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(Icons.medication_liquid_rounded, color: color, size: 30),
@@ -250,7 +250,7 @@ class _MedicineCard extends StatelessWidget {
                   boxShadow: isDone
                       ? [
                           BoxShadow(
-                            color: AppColors.success.withOpacity(0.3),
+                            color: AppColors.success.withValues(alpha: 0.3),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           )
